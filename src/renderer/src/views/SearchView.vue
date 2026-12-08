@@ -55,7 +55,6 @@
     <a-card :bordered="false">
       <template #title>
         结果（{{ filteredEntries.length }} 条，合计 {{ filteredTotalHours.toFixed(1) }} 小时）
-        <span class="hint">时长为原始时长，未扣除休息时段，与看板统计口径不同</span>
       </template>
       <template v-if="viewMode === 'normal'" #extra>
         <a-space :size="20">
@@ -70,6 +69,7 @@
           </a-button>
         </a-space>
       </template>
+      <div class="hint">时长为原始时长，未扣除休息时段，与看板统计口径不同</div>
       <AiSummaryResult
         v-if="viewMode === 'normal'"
         :text="ai.text.value"
@@ -105,37 +105,54 @@
         row-key="id"
         :pagination="{ pageSize: 20 }"
         :loading="loading"
+        :scroll="{ x: scrollX }"
         :row-selection="{ selectedRowKeys, onChange: onSelectionChange }"
+        class="result-table"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'date'">
-            {{ dayjs(record.startAt).format('YYYY-MM-DD') }}
+            <div class="cell-main">{{ dayjs(record.startAt).format('YYYY-MM-DD') }}</div>
+            <div class="cell-sub">
+              {{ dayjs(record.startAt).format('HH:mm') }} ~
+              <span v-if="record.endAt">{{ dayjs(record.endAt).format('HH:mm') }}</span>
+              <span v-else class="running">进行中</span>
+            </div>
           </template>
           <template v-else-if="column.key === 'project'">
-            <span v-if="record.projectId">
-              <span class="swatch" :style="{ background: projectColor(record.projectId) }"></span>
-              {{ projectName(record.projectId) }}
-            </span>
-            <span v-else>{{ record.type === 'leave' ? '休假' : '休息' }}</span>
-          </template>
-          <template v-else-if="column.key === 'tag'">
-            {{ tagName(record.tagId) || '-' }}
-          </template>
-          <template v-else-if="column.key === 'version'">
-            {{ versionName(record.versionId) || '-' }}
-          </template>
-          <template v-else-if="column.key === 'time'">
-            {{ dayjs(record.startAt).format('HH:mm') }} ~
-            {{ record.endAt ? dayjs(record.endAt).format('HH:mm') : '进行中' }}
+            <div class="cell-main project-name">
+              <span
+                class="swatch"
+                :style="{ background: record.projectId ? projectColor(record.projectId) : '#bfbfbf' }"
+              ></span>
+              <span class="project-text">
+                {{
+                  record.projectId
+                    ? projectName(record.projectId)
+                    : record.type === 'leave'
+                      ? '休假'
+                      : '休息'
+                }}
+              </span>
+            </div>
+            <div v-if="tagName(record.tagId) || versionName(record.versionId)" class="cell-sub chips">
+              <span v-if="tagName(record.tagId)" class="chip chip-tag">{{ tagName(record.tagId) }}</span>
+              <span v-if="versionName(record.versionId)" class="chip chip-version">
+                {{ versionName(record.versionId) }}
+              </span>
+            </div>
           </template>
           <template v-else-if="column.key === 'duration'">
-            {{ durationHours(record).toFixed(1) }} 小时
+            <span class="duration">
+              <b>{{ durationHours(record).toFixed(1) }}</b>
+              <span class="unit">小时</span>
+            </span>
           </template>
           <template v-else-if="column.key === 'note'">
-            {{ record.note || '-' }}
+            <div v-if="record.note" class="note-clamp" :title="record.note">{{ record.note }}</div>
+            <span v-else class="muted">-</span>
           </template>
           <template v-else-if="column.key === 'deletedAt'">
-            {{ dayjs(record.deletedAt).format('YYYY-MM-DD HH:mm') }}
+            <span class="nowrap">{{ dayjs(record.deletedAt).format('YYYY-MM-DD HH:mm') }}</span>
           </template>
           <template v-else-if="column.key === 'actions'">
             <template v-if="viewMode === 'normal'">
@@ -226,20 +243,20 @@ function durationHours(entry) {
 
 const columns = computed(() => {
   const base = [
-    { title: '日期', key: 'date', width: 110 },
-    { title: '项目', key: 'project', width: 160 },
-    { title: '标签', key: 'tag', width: 100 },
-    { title: '版本', key: 'version', width: 120 },
-    { title: '时间', key: 'time', width: 140 },
-    { title: '时长', key: 'duration', width: 100 },
+    { title: '日期', key: 'date', width: 130 },
+    { title: '项目', key: 'project', width: 210 },
+    { title: '时长', key: 'duration', width: 90, align: 'right' },
     { title: '备注', key: 'note' }
   ]
   if (viewMode.value === 'trash') {
     base.push({ title: '删除时间', key: 'deletedAt', width: 160 })
   }
-  base.push({ title: '操作', key: 'actions', width: 140 })
+  base.push({ title: '操作', key: 'actions', width: viewMode.value === 'trash' ? 150 : 110 })
   return base
 })
+
+// 固定列宽之和 + 勾选列 + 备注列最小宽度；窗口更窄时横向滚动，而不是把备注挤成一字一行
+const scrollX = computed(() => (viewMode.value === 'trash' ? 960 : 740))
 
 const filteredEntries = computed(() => {
   let list = allEntries.value
@@ -451,17 +468,137 @@ onUnmounted(() => {
   align-items: center;
 }
 .hint {
-  margin-left: var(--space-md);
+  margin-bottom: var(--space-md);
   font-size: 12px;
-  font-weight: normal;
   color: var(--text-tertiary);
 }
 .swatch {
-  display: inline-block;
+  flex: none;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  margin-right: 6px;
+  margin-right: 8px;
+}
+.cell-main {
+  color: inherit;
+  white-space: nowrap;
+  line-height: 20px;
+}
+.cell-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--text-tertiary);
+}
+.running {
+  color: var(--sider-active-text);
+  font-weight: 500;
+}
+.project-name {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+}
+.project-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  white-space: normal;
+}
+.chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip-tag {
+  background: var(--sider-active-bg);
+  color: var(--sider-active-text);
+}
+.chip-version {
+  background: rgba(140, 140, 140, 0.16);
+  color: var(--text-secondary);
+}
+.duration {
+  white-space: nowrap;
+}
+.duration b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.unit {
+  margin-left: 2px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+.note-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  word-break: break-all;
+  color: var(--text-secondary);
+}
+.muted {
+  color: var(--text-tertiary);
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+.result-table :deep(.ant-table) {
+  background: transparent;
+}
+.result-table :deep(.ant-table-thead > tr > th) {
+  padding: 10px 12px;
+  background: var(--sider-hover-bg) !important;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  border-bottom: none;
+}
+.result-table :deep(.ant-table-thead > tr > th::before) {
+  display: none;
+}
+.result-table :deep(.ant-table-thead > tr > th:first-child) {
+  border-start-start-radius: 8px;
+}
+.result-table :deep(.ant-table-thead > tr > th:last-child) {
+  border-start-end-radius: 8px;
+}
+.result-table :deep(.ant-table-tbody > tr > td) {
+  padding: 10px 12px;
+  vertical-align: middle;
+  background: transparent;
+  border-bottom: 1px solid var(--sider-hover-bg);
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+.result-table :deep(.ant-table-tbody > tr:last-child > td) {
+  border-bottom: none;
+}
+.result-table :deep(.ant-table-tbody > tr:hover > td) {
+  background: var(--sider-hover-bg) !important;
+}
+.result-table :deep(.ant-table-tbody > tr.ant-table-row-selected > td) {
+  background: var(--sider-active-bg) !important;
+}
+.result-table :deep(.ant-table-tbody > tr > td:last-child) {
+  white-space: nowrap;
+}
+.result-table :deep(.ant-table-selection-column) {
+  padding-inline: 12px;
 }
 .batch-bar {
   display: flex;
