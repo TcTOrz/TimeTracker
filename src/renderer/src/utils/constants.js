@@ -1,0 +1,1 @@
+export const MAX_REASONABLE_SESSION_HOURS = 16

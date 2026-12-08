@@ -1,0 +1,282 @@
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+/* 全局滚动条美化：细长悬浮条，常态隐于轨道，hover 时加深 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(14, 116, 144, 0.28) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: rgba(14, 116, 144, 0.25);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(14, 116, 144, 0.5);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+:root {
+  --primary-color: #0e7490;
+  --primary-color-light: #13c2c2;
+  --danger-color: #ff4d4f;
+  --text-secondary: #595959;
+  --text-tertiary: #8c8c8c;
+  --page-bg: #f3f5f6;
+  --card-bg: #ffffff;
+  --radius-lg: 10px;
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 1px 6px rgba(0, 0, 0, 0.05);
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-blur: 16px;
+  --glass-blur-strong: 24px;
+  --glass-shadow:
+    0 8px 32px rgba(14, 116, 144, 0.12),
+    0 1px 2px rgba(14, 116, 144, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --glass-shadow-hover:
+    0 12px 40px rgba(14, 116, 144, 0.18),
+    0 2px 4px rgba(14, 116, 144, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  --sider-glass-bg: rgba(255, 255, 255, 0.45);
+  --sider-glass-border: rgba(255, 255, 255, 0.5);
+  --sider-active-bg: rgba(14, 116, 144, 0.12);
+  --sider-active-text: #0e7490;
+  --sider-hover-bg: rgba(14, 116, 144, 0.06);
+
+  --page-gradient:
+    radial-gradient(circle at 15% -10%, rgba(19, 194, 194, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 85% 110%, rgba(14, 116, 144, 0.16) 0%, transparent 50%),
+    linear-gradient(160deg, #eef5f6 0%, #e6f1f2 45%, #eef7f6 100%);
+  --blob-color-1: rgba(19, 194, 194, 0.35);
+  --blob-color-2: rgba(14, 116, 144, 0.3);
+  --blob-blur: 90px;
+
+  --titlebar-height: 36px;
+  --titlebar-bg: rgba(255, 255, 255, 0.4);
+  --titlebar-border: rgba(255, 255, 255, 0.5);
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+}
+
+[data-theme='dark'] {
+  --primary-color: #22b8c4;
+  --text-secondary: #c9d1d9;
+  --text-tertiary: #8b949e;
+  --page-bg: #15191c;
+  --card-bg: #1c2126;
+
+  --glass-bg: rgba(30, 36, 40, 0.65);
+  --glass-bg-strong: rgba(26, 31, 35, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.08);
+
+  --sider-glass-bg: rgba(20, 24, 27, 0.6);
+  --sider-glass-border: rgba(255, 255, 255, 0.06);
+  --sider-active-bg: rgba(34, 184, 196, 0.18);
+  --sider-active-text: #22b8c4;
+  --sider-hover-bg: rgba(34, 184, 196, 0.1);
+
+  --page-gradient:
+    radial-gradient(circle at 15% -10%, rgba(19, 194, 194, 0.1) 0%, transparent 45%),
+    radial-gradient(circle at 85% 110%, rgba(14, 116, 144, 0.1) 0%, transparent 50%),
+    linear-gradient(160deg, #15191c 0%, #121619 45%, #15191c 100%);
+  --blob-color-1: rgba(19, 194, 194, 0.12);
+  --blob-color-2: rgba(14, 116, 144, 0.12);
+
+  --titlebar-bg: rgba(20, 24, 27, 0.6);
+  --titlebar-border: rgba(255, 255, 255, 0.06);
+}
+[data-theme='dark'] .ant-modal-title {
+  color: #e6edf3 !important;
+}
+
+.ant-card {
+  border-radius: var(--radius-lg) !important;
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow);
+  transition:
+    box-shadow var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
+}
+.ant-card:hover {
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.ant-modal-content {
+  padding: 0 !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+  background: var(--glass-bg-strong) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong));
+  backdrop-filter: blur(var(--glass-blur-strong));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-hover);
+}
+.ant-modal-header {
+  margin: 0 !important;
+  padding: 18px 24px !important;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(14, 116, 144, 0.1);
+}
+.ant-modal-title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: #1f2d3d !important;
+}
+.ant-modal-body {
+  padding: 22px 24px !important;
+}
+.ant-modal-footer {
+  margin: 0 !important;
+  padding: 14px 24px !important;
+  background: transparent !important;
+  border-top: 1px solid rgba(14, 116, 144, 0.1);
+}
+.ant-modal-footer .ant-btn {
+  border-radius: 8px !important;
+}
+.ant-modal-close {
+  top: 14px !important;
+  right: 18px !important;
+  border-radius: 8px !important;
+}
+.ant-modal-close:hover {
+  background: rgba(14, 116, 144, 0.08) !important;
+}
+.ant-modal-mask {
+  background: rgba(10, 40, 48, 0.28) !important;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.ant-popover-inner,
+.ant-select-dropdown,
+.ant-picker-dropdown .ant-picker-panel-container {
+  background: var(--glass-bg-strong) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong));
+  backdrop-filter: blur(var(--glass-blur-strong));
+}
+
+.ant-btn {
+  transition:
+    transform var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+.ant-btn:active {
+  transform: scale(0.96);
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 12px var(--space-xl) 12px var(--space-lg);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+  transition:
+    transform var(--dur-base) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard);
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--glass-shadow-hover);
+}
+.stat-bar {
+  display: inline-block;
+  width: 4px;
+  height: 32px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: var(--primary-color);
+}
+
+.danger-link {
+  color: var(--danger-color);
+}
+.danger-link:hover {
+  color: #ff7875;
+}
+
+/* 路由切换过渡 */
+.route-fade-enter-active,
+.route-fade-leave-active {
+  transition:
+    opacity var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
+}
+.route-fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.route-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* 互斥条件字段切换（如设置页提醒方式二选一） */
+.field-fade-enter-active,
+.field-fade-leave-active {
+  transition:
+    opacity var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
+}
+.field-fade-enter-from,
+.field-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* 列表项增删过渡（如设置页固定时间点/休息时段数组） */
+.list-item-enter-active,
+.list-item-leave-active {
+  transition:
+    opacity var(--dur-base) var(--ease-standard),
+    transform var(--dur-base) var(--ease-standard);
+}
+.list-item-enter-from,
+.list-item-leave-to {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+.list-item-leave-active {
+  position: absolute;
+}
+.list-item-move {
+  transition: transform var(--dur-base) var(--ease-standard);
+}
